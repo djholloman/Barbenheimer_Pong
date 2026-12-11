@@ -63,7 +63,7 @@
             position: absolute;
             width: 80px;
             height: 50%;
-            display: flex;
+            display: none; /* Hide on desktops */
             align-items: center;
             justify-content: center;
             font-size: 32px;
@@ -74,6 +74,12 @@
         #barbieTouchDown { left: 0; bottom: 0; background: rgba(255, 105, 180, 0.15); border-right: 1px dashed rgba(255,255,255,0.2); border-top: 1px dashed rgba(255,255,255,0.1); }
         #oppyTouchUp { right: 0; top: 0; background: rgba(255, 69, 0, 0.15); border-left: 1px dashed rgba(255,255,255,0.2); }
         #oppyTouchDown { right: 0; bottom: 0; background: rgba(255, 69, 0, 0.15); border-left: 1px dashed rgba(255,255,255,0.2); border-top: 1px dashed rgba(255,255,255,0.1); }
+
+        @media (max-width: 768px) {
+            .touch-zone {
+                display: flex;
+            }
+        }
     </style>
 </head>
 <body>
@@ -137,6 +143,7 @@
 
         function setupTouchBtn(elementId, stateKey) {
             const btn = document.getElementById(elementId);
+            if (!btn) return;
             const startHandler = (e) => {
                 e.preventDefault();
                 touchStates[stateKey] = true;
