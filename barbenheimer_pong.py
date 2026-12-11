@@ -80,7 +80,7 @@ while running:
 
     # Drawing
     screen.fill(OPPY_BLACK)
-    
+
     # Split screen line: Pink on left, Orange on right
     pygame.draw.rect(screen, BARBIE_PINK, (0, 0, WIDTH // 2, HEIGHT))
     pygame.draw.rect(screen, OPPY_BLACK, (WIDTH // 2, 0, WIDTH // 2, HEIGHT))
