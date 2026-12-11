@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbenheimer Pong</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        h1 {
+            color: #ff69b4;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(255,105,180,0.5);
+        }
+        p {
+            color: #aaa;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        canvas {
+            border: 4px solid #fff;
+            background-color: #141414;
+            box-shadow: 0 0 30px rgba(255,105,180,0.3);
+            max-width: 95vw;
+            max-height: 70vh;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎀 BARBENHEIMER PONG 💣</h1>
+    <p>Left (Barbie): <b>W / S</b> | Right (Oppenheimer): <b>Up / Down Arrow</b></p>
+    <canvas id="pongCanvas" width="800" height="450"></canvas>
+
+    <script>
+        const canvas = document.getElementById('pongCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const paddleWidth = 15;
+        const paddleHeight = 80;
+        let leftPaddleY = canvas.height / 2 - paddleHeight / 2;
+        let rightPaddleY = canvas.height / 2 - paddleHeight / 2;
+        let paddleSpeed = 6;
+
+        let ballX = canvas.width / 2;
+        let ballY = canvas.height / 2;
+        let ballSize = 14;
+        let ballSpeedX = 4;
+        let ballSpeedY = 4;
+
+        let leftScore = 0;
+        let rightScore = 0;
+
+        const keysPressed = {};
+        window.addEventListener('keydown', (e) => {
+            keysPressed[e.key.toLowerCase()] = true;
+            keysPressed[e.key] = true;
+            if (['arrowup', 'arrowdown', ' '].indexOf(e.key.toLowerCase()) > -1) {
+                e.preventDefault();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            keysPressed[e.key.toLowerCase()] = false;
+            keysPressed[e.key] = false;
+        });
+
+        function resetBall(direction) {
+            ballX = canvas.width / 2;
+            ballY = canvas.height / 2;
+            ballSpeedX = direction * 4;
+            ballSpeedY = (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 2);
+        }
+
+        function update() {
+            if (keysPressed['w'] && leftPaddleY > 0) {
+                leftPaddleY -= paddleSpeed;
+            }
+            if (keysPressed['s'] && leftPaddleY < canvas.height - paddleHeight) {
+                leftPaddleY += paddleSpeed;
+            }
+
+            if (keysPressed['ArrowUp'] && rightPaddleY > 0) {
+                rightPaddleY -= paddleSpeed;
+            }
+            if (keysPressed['ArrowDown'] && rightPaddleY < canvas.height - paddleHeight) {
+                rightPaddleY += paddleSpeed;
+            }
+
+            ballX += ballSpeedX;
+            ballY += ballSpeedY;
+
+            if (ballY - ballSize/2 <= 0 || ballY + ballSize/2 >= canvas.height) {
+                ballSpeedY = -ballSpeedY;
+            }
+
+            if (ballX - ballSize/2 <= paddleWidth + 20) {
+                if (ballY >= leftPaddleY && ballY <= leftPaddleY + paddleHeight) {
+                    ballSpeedX = -ballSpeedX * 1.05;
+                    ballX = paddleWidth + 20 + ballSize/2;
+                }
+            }
+
+            if (ballX + ballSize/2 >= canvas.width - paddleWidth - 20) {
+                if (ballY >= rightPaddleY && ballY <= rightPaddleY + paddleHeight) {
+                    ballSpeedX = -ballSpeedX * 1.05;
+                    ballX = canvas.width - paddleWidth - 20 - ballSize/2;
+                }
+            }
+
+            if (ballX < 0) {
+                rightScore++;
+                resetBall(1);
+            } else if (ballX > canvas.width) {
+                leftScore++;
+                resetBall(-1);
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#ff69b4';
+            ctx.fillRect(0, 0, canvas.width / 2, canvas.height);
+
+            ctx.fillStyle = '#141414';
+            ctx.fillRect(canvas.width / 2, 0, canvas.width / 2, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([10, 10]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(20, leftPaddleY, paddleWidth, paddleHeight);
+
+            ctx.fillStyle = '#ff4500';
+            ctx.fillRect(canvas.width - 20 - paddleWidth, rightPaddleY, paddleWidth, paddleHeight);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ballX, ballY, ballSize/2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ff4500';
+            ctx.beginPath();
+            ctx.arc(ballX - 2, ballY - 2, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = "bold 40px 'Courier New'";
+            ctx.fillStyle = '#141414';
+            ctx.fillText(leftScore, canvas.width / 4, 60);
+
+            ctx.fillStyle = '#ff69b4';
+            ctx.fillText(rightScore, (3 * canvas.width) / 4, 60);
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        loop();
+    </script>
+</body>
+</html>
