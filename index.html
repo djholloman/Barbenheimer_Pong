@@ -38,11 +38,13 @@
             width: 95vw;
             max-width: 800px;
             aspect-ratio: 800 / 450;
-        }
-        canvas {
             border: 4px solid #fff;
             background-color: #141414;
             box-shadow: 0 0 30px rgba(255,105,180,0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        canvas {
             width: 100%;
             height: 100%;
             display: block;
@@ -87,7 +89,7 @@
 </head>
 <body>
 
-    <h1>🎀 BARBENHEIMER PONG 💣</h1>
+    <h1>💖 BARBENHEIMER PONG ☢️</h1>
     <p>Desktop: Left (W/S) | Right (Up/Down) <br> Mobile: Tap sides (top half up, bottom half down)</p>
 
     <button id="pauseBtn">PAUSE</button>
@@ -122,6 +124,18 @@
         let leftScore = 0;
         let rightScore = 0;
         let isPaused = false;
+
+        // Stars for Barbie background
+        const stars = [
+            {x: 50, y: 80, size: 8}, {x: 120, y: 350, size: 12}, {x: 220, y: 150, size: 6},
+            {x: 310, y: 50, size: 10}, {x: 80, y: 220, size: 7}, {x: 280, y: 380, size: 9}
+        ];
+
+        // Atoms for Oppenheimer background
+        const atoms = [
+            {x: 480, y: 100, radius: 15}, {x: 720, y: 340, radius: 25},
+            {x: 600, y: 250, radius: 10}, {x: 650, y: 80, radius: 18}
+        ];
 
         const keysPressed = {};
         window.addEventListener('keydown', (e) => {
@@ -227,12 +241,69 @@
             }
         }
 
+        function drawBarbieStar(x, y, r) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.translate(x, y);
+            ctx.moveTo(0, -r);
+            for (let i = 0; i < 5; i++) {
+                ctx.rotate(Math.PI / 5);
+                ctx.lineTo(0, -r * 0.4);
+                ctx.rotate(Math.PI / 5);
+                ctx.lineTo(0, -r);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawAtomicLogo(x, y, r) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 69, 0, 0.25)';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ctx.ellipse(x, y, r, r/3, Math.PI/4, 0, 2*Math.PI);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.ellipse(x, y, r, r/3, -Math.PI/4, 0, 2*Math.PI);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(x, y, r * 0.25, 0, 2*Math.PI);
+            ctx.fillStyle = 'rgba(255, 69, 0, 0.4)';
+            ctx.fill();
+            ctx.restore();
+        }
+
         function draw() {
-            ctx.fillStyle = '#ff69b4';
+            let barbieGrad = ctx.createLinearGradient(0, 0, canvas.width / 2, 0);
+            barbieGrad.addColorStop(0, '#ff1493');
+            barbieGrad.addColorStop(1, '#ff69b4');
+            ctx.fillStyle = barbieGrad;
             ctx.fillRect(0, 0, canvas.width / 2, canvas.height);
 
-            ctx.fillStyle = '#141414';
+            let oppyGrad = ctx.createLinearGradient(canvas.width / 2, 0, canvas.width, 0);
+            oppyGrad.addColorStop(0, '#141414');
+            oppyGrad.addColorStop(1, '#2c0c00');
+            ctx.fillStyle = oppyGrad;
             ctx.fillRect(canvas.width / 2, 0, canvas.width / 2, canvas.height);
+
+            stars.forEach(star => drawBarbieStar(star.x, star.y, star.size));
+            
+            ctx.font = "120px serif";
+            ctx.fillStyle = "rgba(255, 192, 203, 0.15)";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("💖", canvas.width * 0.25, canvas.height / 2);
+
+            atoms.forEach(atom => drawAtomicLogo(atom.x, atom.y, atom.radius));
+            
+            ctx.font = "120px serif";
+            ctx.fillStyle = "rgba(255, 69, 0, 0.1)";
+            ctx.fillText("☢️", canvas.width * 0.75, canvas.height / 2);
 
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
             ctx.lineWidth = 4;
@@ -245,9 +316,15 @@
 
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(20, leftPaddleY, paddleWidth, paddleHeight);
+            ctx.strokeStyle = '#ff69b4';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(20, leftPaddleY, paddleWidth, paddleHeight);
 
             ctx.fillStyle = '#ff4500';
             ctx.fillRect(canvas.width - 20 - paddleWidth, rightPaddleY, paddleWidth, paddleHeight);
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(canvas.width - 20 - paddleWidth, rightPaddleY, paddleWidth, paddleHeight);
 
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
@@ -256,10 +333,14 @@
 
             ctx.fillStyle = '#ff4500';
             ctx.beginPath();
-            ctx.arc(ballX - 2, ballY - 2, 2, 0, Math.PI * 2);
+            ctx.arc(ballX - 2, ballY - 2, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ff69b4';
+            ctx.beginPath();
+            ctx.arc(ballX + 2, ballY + 2, 2, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.font = "bold 40px 'Courier New'";
+            ctx.font = "bold 45px 'Courier New'";
             ctx.fillStyle = '#141414';
             ctx.fillText(leftScore, canvas.width / 4, 60);
 
@@ -267,7 +348,7 @@
             ctx.fillText(rightScore, (3 * canvas.width) / 4, 60);
 
             if (isPaused) {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.font = "bold 50px 'Courier New'";
                 ctx.fillStyle = '#ffffff';
